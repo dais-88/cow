@@ -24,21 +24,32 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"runtime"
 )
+
+const verion = "v0.1.0"
 
 // init performs initial setup before the main function executes.
 // It configures the log output format, checks the command-line arguments,
 // and verifies that the specified PPTX file exists.
 // If any check fails, the program terminates with an appropriate error message.
 func init() {
+	// version information
+	if len(os.Args) == 2 && (os.Args[1] == "-v" || os.Args[1] == "--version") {
+		fmt.Printf("cow %s\n", verion)
+		os.Exit(0)
+	}
+
 	// Check if the correct number of arguments is provided.
 	if len(os.Args) != 2 {
+		binaryName := filepath.Base(os.Args[0])
+
 		switch runtime.GOOS {
 		case "windows":
-			log.Fatalf("Usage: .\\cow <path_to_pptx_file>")
+			log.Fatalf("Usage: .\\%s <path_to_pptx_file>", binaryName)
 		case "darwin":
-			log.Fatalln("Usage: ./cow <path_to_pptx_file>")
+			log.Fatalf("Usage: ./%s <path_to_pptx_file>", binaryName)
 		}
 	}
 
@@ -89,6 +100,8 @@ func excecute() {
 func waitForExit() {
 	switch runtime.GOOS {
 	case "windows":
+		fallthrough
+	case "linux":
 		fmt.Print("Press Enter to exit...")
 	case "darwin":
 		fmt.Print("Press Return to exit...")

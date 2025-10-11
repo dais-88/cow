@@ -22,7 +22,6 @@ import (
 	"cow/errkit"
 	"cow/read"
 	"errors"
-	"fmt"
 	"runtime"
 	"strings"
 
@@ -33,25 +32,25 @@ import (
 // Converts common key aliases to their canonical names depending on the OS.
 func replaceKey(key string) string {
 	var converter = map[string]string{
-		"caps lock": "capslock",
-		"esc":       "escape",
-		"del":       "delete",
-		"bksp":      "backspace",
-		"pgup":      "page up",
-		"pgdn":      "page down",
-		"ins":       "insert",
+		"esc": "escape",
 	}
 
 	switch runtime.GOOS {
 	case "windows":
-		converter["win"] = "cmd"
 		converter["windows"] = "cmd"
-		converter["prtscn"] = "printscreen"
+		converter["del"] = "delete"
+		converter["pgup"] = "page up"
+		converter["pgdn"] = "page down"
+	case "linux":
+		converter["super"] = "cmd"
+		converter["del"] = "delete"
 	case "darwin":
 		converter["command"] = "cmd"
 		converter["option"] = "alt"
 		converter["return"] = "enter"
 		converter["control"] = "ctrl"
+		converter["delete"] = "backspace" // On Mac, the delete key is handled as a backspace.
+		converter["del"] = "backspace"
 	}
 
 	value, ok := converter[key]
@@ -64,11 +63,13 @@ func replaceKey(key string) string {
 
 // generalKeyList returns a list of all general keys that can be used for keyboard actions.
 // The list includes characters, numbers, symbols, function keys, arrows, navigation, editing, and control keys.
+// Keys commonly used based on the ANSI keyboard layout are supported.
+// Keys that are not frequently used (such as Insert or Num Lock) are not supported.
 func generalKeyList() []string {
 
-	keyList := make([]string, 0, 99)
+	keyList := make([]string, 0, 94)
 
-	var commonKeys = [91]string{
+	var commonKeys = [88]string{
 		// letter
 		"a", "b", "c", "d", "e", "f", "g", "h", "i", "j",
 		"k", "l", "m", "n", "o", "p", "q", "r", "s", "t",
@@ -78,6 +79,7 @@ func generalKeyList() []string {
 		"0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
 
 		// symbol
+		// ANSI
 		"!", "\"", "#", "$", "%", "&", "'", "(", ")", "*",
 		"+", ",", "-", ".", "/", ":", ";", "<", "=", ">",
 		"?", "@", "[", "\\", "]", "^", "_", "`", "{", "|",
@@ -90,13 +92,10 @@ func generalKeyList() []string {
 		"up", "down", "left", "right",
 
 		// editing
-		"delete", "space", "enter",
+		"backspace", "space",
 
 		// control
-		"escape", "tab", "capslock",
-
-		// meta
-		"cmd",
+		"escape", "tab",
 	}
 
 	keyList = append(keyList, commonKeys[:]...)
@@ -106,13 +105,13 @@ func generalKeyList() []string {
 		keyList = append(keyList,
 			// navigation
 			"home", "end", "page up", "page down",
-
 			// editing
-			"backspace",
-
-			// system
-			"insert", "printscreen", "menu")
-
+			"delete",
+			// meta
+			"cmd",
+		)
+	case "linux":
+		keyList = append(keyList, "cmd", "delete")
 	case "darwin":
 		// don't add any keys
 	}
@@ -122,8 +121,9 @@ func generalKeyList() []string {
 
 // modifierKeyList returns a list of modifier keys available.
 // Modifier keys include ctrl, alt, shift, etc.
+// The Fn key is handled at the hardware level, so it is not registered.
 func modifierKeyList() []string {
-	return []string{"ctrl", "alt", "shift", "cmd", "fn"}
+	return []string{"ctrl", "alt", "shift", "cmd"}
 }
 
 // keyboard represents a keyboard task, holding the main key and up to two modifier keys.
@@ -342,10 +342,10 @@ func keyboardErrJoin(routeErr [3]error, restErr error, taskErr []error) error {
 // Returns true if the action was performed.
 func (k keyboard) Action(isReverse bool) bool {
 
-	err := robotgo.KeyTap(k.mainKey, k.modifiers[:])
-	if err != nil {
-		fmt.Printf("err : %v", err)
-	}
+	robotgo.KeyTap(k.mainKey, k.modifiers[:])
+	// When a modifier key is passed as an argument to KeyTap, it is not automatically released.
+	// So you need to release it separately using KeyUp.
+	robotgo.KeyUp(k.modifiers[0], k.modifiers[1])
 
 	return true
 }

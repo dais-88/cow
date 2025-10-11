@@ -139,17 +139,16 @@ func (o open) Action(isReverse bool) bool {
 
 		_, err := os.Stat(o.path)
 		if err != nil {
-			if os.IsNotExist(err) {
-				return false
-			}
 			return false
 		}
 
 		switch runtime.GOOS {
 		case "windows":
 			cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", o.path)
+		case "linux":
+			cmd = exec.Command("xdg-open", o.path)
 		case "darwin":
-			cmd = exec.Command("open", o.path) // macOS
+			cmd = exec.Command("open", o.path)
 		}
 
 		// If the path is a URL, check accessibility and open it with the default browser.
@@ -163,8 +162,10 @@ func (o open) Action(isReverse bool) bool {
 		switch runtime.GOOS {
 		case "windows":
 			cmd = exec.Command("explorer", o.path)
+		case "linux":
+			cmd = exec.Command("xdg-open", o.path)
 		case "darwin":
-			cmd = exec.Command("open", o.path) // macOS
+			cmd = exec.Command("open", o.path)
 		}
 	}
 
