@@ -28,7 +28,7 @@ import (
 	"runtime"
 )
 
-const verion = "v0.1.0"
+const verion = "v0.1.1"
 
 // init performs initial setup before the main function executes.
 // It configures the log output format, checks the command-line arguments,

@@ -67,9 +67,9 @@ func replaceKey(key string) string {
 // Keys that are not frequently used (such as Insert or Num Lock) are not supported.
 func generalKeyList() []string {
 
-	keyList := make([]string, 0, 94)
+	keyList := make([]string, 0, 95)
 
-	var commonKeys = [88]string{
+	var commonKeys = [89]string{
 		// letter
 		"a", "b", "c", "d", "e", "f", "g", "h", "i", "j",
 		"k", "l", "m", "n", "o", "p", "q", "r", "s", "t",
@@ -92,7 +92,7 @@ func generalKeyList() []string {
 		"up", "down", "left", "right",
 
 		// editing
-		"backspace", "space",
+		"backspace", "space", "enter",
 
 		// control
 		"escape", "tab",

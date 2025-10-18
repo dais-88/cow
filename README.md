@@ -68,4 +68,4 @@ This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE
 This project uses [robotgo](https://github.com/go-vgo/robotgo), which is also licensed under the Apache License 2.0.
 
 ## Version
-Current release: **v0.1.0**
+Current release: **v0.1.1**
